@@ -8,31 +8,60 @@
 </head>
 <body>
   <main>
-    <h1>Shortly</h1>
-    <p class="sub">Paste a long link, get a short one.</p>
+    <header>
+      <h1><a href="/">Shortly</a></h1>
+      <p class="sub">Paste a long link, get a short one.</p>
+    </header>
 
-    <form id="form">
+    <form id="form" class="card">
+      <label for="url">Long URL</label>
       <input id="url" type="url" placeholder="https://example.com/some/very/long/link" required />
-      <div class="row">
-        <span class="prefix" id="prefix"></span>
-        <input id="alias" type="text" placeholder="custom-alias (optional)" />
+
+      <div class="grid">
+        <div>
+          <label for="alias">Custom alias <span class="muted">(optional)</span></label>
+          <div class="row">
+            <span class="prefix" id="prefix"></span>
+            <input id="alias" type="text" placeholder="my-link" />
+          </div>
+        </div>
+        <div>
+          <label for="expiresIn">Expires</label>
+          <select id="expiresIn">
+            <option value="">Never</option>
+            <option value="1h">In 1 hour</option>
+            <option value="1d">In 1 day</option>
+            <option value="7d">In 7 days</option>
+            <option value="30d">In 30 days</option>
+          </select>
+        </div>
       </div>
-      <button type="submit">Shorten</button>
+
+      <button type="submit" id="submit">Shorten</button>
+      <p id="error" class="error" role="alert"></p>
     </form>
 
-    <p id="error" class="error"></p>
-
-    <div id="result" class="result hidden">
-      <a id="short" target="_blank"></a>
-      <button id="copy" type="button">Copy</button>
+    <div id="result" class="card result hidden">
+      <img id="qr" alt="QR code for the short link" width="120" height="120" />
+      <div class="result-body">
+        <a id="short" target="_blank"></a>
+        <p id="expiry" class="muted"></p>
+        <div class="actions">
+          <button id="copy" type="button">Copy</button>
+          <a id="stats" class="btn secondary">View stats</a>
+          <a id="download" class="btn secondary" download>Download QR</a>
+        </div>
+      </div>
     </div>
 
     <h2>Recent links</h2>
-    <table>
-      <thead><tr><th>Short</th><th>Original</th><th>Clicks</th></tr></thead>
-      <tbody id="recent"></tbody>
-    </table>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Short</th><th>Original</th><th>Clicks</th><th></th></tr></thead>
+        <tbody id="recent"><tr><td colspan="4" class="muted">No links yet.</td></tr></tbody>
+      </table>
+    </div>
   </main>
-  <script src="/app.js"></script>
+  <script src="/main.js"></script>
 </body>
 </html>

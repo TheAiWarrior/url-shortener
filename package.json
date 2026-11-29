@@ -1,14 +1,19 @@
 {
   "name": "url-shortener",
-  "version": "1.0.0",
-  "description": "Simple URL shortener with custom aliases and click stats",
+  "version": "1.1.0",
+  "description": "Simple URL shortener with custom aliases, click stats, expiry and QR codes",
   "main": "server.js",
   "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
   },
   "dependencies": {
-    "express": "^4.21.0"
+    "express": "^4.21.0",
+    "qrcode": "^1.5.4"
   }
 }

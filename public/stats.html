@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Stats - Shortly</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <h1><a href="/">Shortly</a></h1>
+      <p class="sub">Link stats</p>
+    </header>
+
+    <p id="error" class="error" role="alert"></p>
+
+    <div id="content" class="hidden">
+      <div class="card result">
+        <img id="qr" alt="QR code for the short link" width="140" height="140" />
+        <div class="result-body">
+          <a id="short" target="_blank"></a>
+          <p class="orig-full">&rarr; <a id="original" target="_blank" rel="noopener noreferrer"></a></p>
+          <div class="actions">
+            <button id="copy" type="button">Copy</button>
+            <a id="download" class="btn secondary" download>Download QR</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card stat"><span class="stat-num" id="clicks">0</span><span class="muted">Total clicks</span></div>
+        <div class="card stat"><span class="stat-num" id="created"></span><span class="muted">Created</span></div>
+        <div class="card stat"><span class="stat-num" id="expires"></span><span class="muted">Expires</span></div>
+      </div>
+
+      <h2>Clicks, last 7 days</h2>
+      <div class="card"><div id="chart" class="chart"></div></div>
+    </div>
+  </main>
+  <script src="/stats.js"></script>
+</body>
+</html>
