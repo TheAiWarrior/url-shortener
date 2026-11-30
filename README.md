@@ -10,7 +10,8 @@ A simple, self-hosted URL shortener built with Node.js, Express and SQLite.
 - QR code for every link (view + download as SVG)
 - Stats page per link (`/stats/:code`): total clicks, created/expiry dates, clicks-per-day chart for the last 7 days
 - Recent links table on the homepage, copy-to-clipboard button
-- URL validation, reserved-word protection and basic rate limiting (30 req/min per IP)
+- URL validation, reserved-word protection and basic rate limiting (30 link creations/min per IP,
+  with `Retry-After` and `X-RateLimit-*` headers; stale entries are cleaned up every minute)
 - Custom 404 and 410 pages, mobile-friendly layout
 - Automated API tests (`npm test`)
 

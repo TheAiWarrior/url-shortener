@@ -32,17 +32,37 @@ export function createApp({ baseUrl = 'http://localhost:3000', rateLimitPerMin =
   app.use(express.json());
   app.use(express.static(PUBLIC));
 
-  // Simple in-memory rate limiter: N shorten requests / minute / IP
-  const hits = new Map();
+  // Simple in-memory rate limiter (fixed window): N shorten requests / minute / IP
+  const WINDOW_MS = 60_000;
+  const hits = new Map(); // ip -> { count, start }
   function rateLimit(req, res, next) {
     const now = Date.now();
-    const entry = hits.get(req.ip) || { count: 0, start: now };
-    if (now - entry.start > 60_000) { entry.count = 0; entry.start = now; }
+    let entry = hits.get(req.ip);
+    if (!entry || now - entry.start >= WINDOW_MS) {
+      entry = { count: 0, start: now };
+      hits.set(req.ip, entry);
+    }
     entry.count++;
-    hits.set(req.ip, entry);
-    if (entry.count > rateLimitPerMin) return res.status(429).json({ error: 'Too many requests, slow down.' });
+
+    const resetSec = Math.ceil((entry.start + WINDOW_MS - now) / 1000);
+    res.set('X-RateLimit-Limit', String(rateLimitPerMin));
+    res.set('X-RateLimit-Remaining', String(Math.max(0, rateLimitPerMin - entry.count)));
+    res.set('X-RateLimit-Reset', String(resetSec));
+
+    if (entry.count > rateLimitPerMin) {
+      res.set('Retry-After', String(resetSec));
+      return res.status(429).json({ error: `Too many requests, try again in ${resetSec}s.` });
+    }
     next();
   }
+
+  // Cleanup: drop IPs whose window has ended so the Map doesn't grow forever
+  const sweeper = setInterval(() => {
+    const now = Date.now();
+    for (const [ip, entry] of hits) if (now - entry.start >= WINDOW_MS) hits.delete(ip);
+  }, WINDOW_MS);
+  sweeper.unref(); // don't keep the process alive just for this timer
+  app.locals.rateLimitHits = hits; // exposed for tests
 
   const toJson = (link) => ({
     code: link.code,

@@ -109,13 +109,35 @@ test('stats page is served', async () => {
   assert.match(await r.text(), /<title>.*Stats/);
 });
 
-test('rate limiter returns 429', async () => {
+test('rate limiter returns 429 with Retry-After and rate-limit headers', async () => {
   const s = createApp({ rateLimitPerMin: 2 }).listen(0);
   await new Promise((r) => s.once('listening', r));
   const url = `http://localhost:${s.address().port}/api/shorten`;
   const post = () => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"url":"https://a.com"}' });
-  assert.equal((await post()).status, 201);
-  assert.equal((await post()).status, 201);
-  assert.equal((await post()).status, 429);
+
+  const r1 = await post();
+  assert.equal(r1.status, 201);
+  assert.equal(r1.headers.get('x-ratelimit-limit'), '2');
+  assert.equal(r1.headers.get('x-ratelimit-remaining'), '1');
+  assert.equal((await post()).headers.get('x-ratelimit-remaining'), '0');
+
+  const blocked = await post();
+  assert.equal(blocked.status, 429);
+  const retry = Number(blocked.headers.get('retry-after'));
+  assert.ok(retry >= 1 && retry <= 60, `Retry-After was ${retry}`);
   s.close();
+});
+
+test('rate limiter cleanup removes expired entries', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval', 'Date'] });
+  const app = createApp({ rateLimitPerMin: 5 });
+  const hits = app.locals.rateLimitHits;
+  hits.set('1.2.3.4', { count: 3, start: Date.now() });
+  t.mock.timers.tick(30_000);
+  hits.set('5.6.7.8', { count: 1, start: Date.now() });
+  t.mock.timers.tick(30_000); // sweep at 60s: first IP's window ended, second's hasn't
+  assert.ok(!hits.has('1.2.3.4'));
+  assert.ok(hits.has('5.6.7.8'));
+  t.mock.timers.tick(60_000);
+  assert.equal(hits.size, 0);
 });
