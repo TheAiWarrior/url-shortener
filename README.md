@@ -17,7 +17,7 @@ A simple, self-hosted URL shortener built with Node.js, Express and SQLite.
 
 ## Requirements
 
-- Node.js 22.5+ (uses the built-in `node:sqlite` module, no native deps)
+- Node.js 22.13+ (uses the built-in `node:sqlite` module, no native deps)
 
 ## Getting started
 
@@ -64,6 +64,19 @@ Each link gets a random code generated with `crypto.randomBytes`, mapped onto a
 possible 6-char codes. The `code -> url` mapping is stored in SQLite; visiting
 `/:code` checks expiry, logs the click (total counter + per-click row for the
 daily chart) and issues a 302 redirect.
+
+## Deploying (Fly.io)
+
+Live at https://url-shortener-59xnrq.fly.dev
+
+Config lives in `fly.toml` + `Dockerfile` (Node 24, port 8080, SQLite on a 1 GB volume at `/data`).
+Run one machine only: each machine has its own SQLite file and rate-limit counter.
+
+```bash
+fly deploy --ha=false     # deploy current code
+fly logs                  # tail logs
+fly status                # machine + health check state
+```
 
 ## Project structure
 
